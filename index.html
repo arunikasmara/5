@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DeChrononaut Experience</title>
+
+<style>
+body { margin:0; font-family:'Segoe UI',sans-serif; background:black; color:white; overflow:hidden; }
+
+video.bg { position:fixed; width:100%; height:100%; object-fit:cover; filter:brightness(0.4) blur(2px); z-index:-2; }
+
+body::after { content:""; position:fixed; inset:0; background:radial-gradient(circle, rgba(255,110,199,0.2), rgba(77,166,255,0.2)); z-index:-1; }
+
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px; transition:all 1s ease; }
+.hidden { opacity:0; transform:scale(1.1); pointer-events:none; }
+
+h1 { letter-spacing:4px; }
+
+button { margin-top:20px; padding:12px 28px; border:none; border-radius:30px; background:linear-gradient(45deg,#ff6ec7,#4da6ff); color:black; font-weight:bold; }
+
+/* subtitle */
+.subtitle { position:absolute; bottom:40px; font-size:0.9rem; opacity:0.8; animation:fadeIn 1s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:0.8} }
+
+/* glitch */
+.glitch { animation:glitch 0.3s infinite; }
+@keyframes glitch {
+  0% { transform:translate(0); }
+  25% { transform:translate(2px,-2px); }
+  50% { transform:translate(-2px,2px); }
+  75% { transform:translate(2px,2px); }
+  100% { transform:translate(0); }
+}
+
+/* cassette */
+.cassette { width:260px; height:160px; background:#111; border-radius:12px; position:relative; }
+.reel { width:55px; height:55px; border-radius:50%; border:4px solid #ff6ec7; position:absolute; top:55px; animation:spin 0.7s linear infinite; }
+.reel.right { right:30px; border-color:#4da6ff; }
+.reel.left { left:30px; }
+@keyframes spin { to { transform:rotate(-360deg);} }
+
+.year { font-size:3.5rem; letter-spacing:6px; }
+
+/* film scenes */
+.films { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:320px; }
+.card { position:relative; height:180px; border-radius:12px; overflow:hidden; }
+.card video { width:100%; height:100%; object-fit:cover; filter:brightness(0.7); }
+.card span { position:absolute; bottom:8px; left:8px; font-size:0.7rem; background:rgba(0,0,0,0.6); padding:4px 6px; border-radius:6px; }
+
+.portal { width:240px; height:240px; border-radius:50%; background:radial-gradient(circle,#ff6ec7,#4da6ff,transparent); animation:spin 5s linear infinite; box-shadow:0 0 80px #ff6ec7,0 0 140px #4da6ff; }
+</style>
+</head>
+
+<body>
+
+<video class="bg" autoplay muted loop>
+  <source src="https://cdn.coverr.co/videos/coverr-film-grain-1564/1080p.mp4" type="video/mp4">
+</video>
+
+<audio id="rewind" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+<audio id="boom" src="https://assets.mixkit.co/active_storage/sfx/600/600-preview.mp3"></audio>
+
+<!-- OPENING -->
+<div id="s1" class="screen">
+  <h1 class="glitch">NOW SHOWING</h1>
+  <div class="subtitle">You are about to enter a memory.</div>
+  <button onclick="start()">PLAY</button>
+</div>
+
+<!-- REWIND -->
+<div id="s2" class="screen hidden">
+  <div class="cassette">
+    <div class="reel left"></div>
+    <div class="reel right"></div>
+  </div>
+  <div id="year" class="year">2026</div>
+  <div class="subtitle">Rewinding timeline...</div>
+</div>
+
+<!-- FILMS -->
+<div id="s3" class="screen hidden">
+  <h1>SELECT A MEMORY</h1>
+  <div class="films">
+    <div class="card" onclick="next()">
+      <video src="https://cdn.coverr.co/videos/coverr-couple-in-love-5176/1080p.mp4" autoplay muted loop></video>
+      <span>Your Lie in April</span>
+    </div>
+    <div class="card" onclick="next()">
+      <video src="https://cdn.coverr.co/videos/coverr-love-story-5175/1080p.mp4" autoplay muted loop></video>
+      <span>Kuch Kuch Hota Hai</span>
+    </div>
+    <div class="card" onclick="next()">
+      <video src="https://cdn.coverr.co/videos/coverr-romantic-walk-5177/1080p.mp4" autoplay muted loop></video>
+      <span>Dilan</span>
+    </div>
+    <div class="card" onclick="next()">
+      <video src="https://cdn.coverr.co/videos/coverr-young-love-5178/1080p.mp4" autoplay muted loop></video>
+      <span>20th Century Girl</span>
+    </div>
+  </div>
+  <div class="subtitle">Choose your scene.</div>
+</div>
+
+<!-- PORTAL -->
+<div id="s4" class="screen hidden">
+  <div class="portal"></div>
+  <h1>DECHRONONAUT</h1>
+  <div class="subtitle">You are no longer watching.</div>
+  <button onclick="enter()">ENTER</button>
+</div>
+
+<!-- FINAL -->
+<div id="s5" class="screen hidden">
+  <h1>FINAL SCENE</h1>
+  <iframe src="https://www.google.com/maps?q=-6.200000,106.816666&z=15&output=embed" width="300" height="200"></iframe>
+  <div class="subtitle">See you at the end of the story.</div>
+</div>
+
+<script>
+function start(){
+  rewind.play();
+  s1.classList.add('hidden');
+  s2.classList.remove('hidden');
+
+  let y=2026;
+  let el=document.getElementById('year');
+
+  let i=setInterval(()=>{
+    y--;
+    el.textContent=y;
+    if(y<=2000){
+      clearInterval(i);
+      boom.play();
+      setTimeout(()=>{
+        s2.classList.add('hidden');
+        s3.classList.remove('hidden');
+      },700);
+    }
+  },40);
+}
+
+function next(){
+  s3.classList.add('hidden');
+  s4.classList.remove('hidden');
+}
+
+function enter(){
+  s4.classList.add('hidden');
+  s5.classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
